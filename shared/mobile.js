@@ -18,7 +18,7 @@
   const dialog = document.createElement('dialog');
   dialog.className = 'app-intro';
   dialog.setAttribute('aria-labelledby', 'intro-title');
-  dialog.innerHTML = '<div class="intro-body"><div class="intro-top"><span>SPIELLAB · FÜR DEIN IPHONE</span><button type="button" data-close aria-label="Tutorial schließen">✕</button></div><img src="/icon-180.png" alt="" width="80" height="80"><p class="intro-count" aria-live="polite"></p><h2 id="intro-title" tabindex="-1"></h2><p class="intro-subtitle"></p><p class="intro-copy"></p><div class="intro-actions"><button type="button" data-back>Zurück</button><button type="button" data-next>Weiter</button></div><div class="intro-footer"><button type="button" data-install>Auf dem iPhone installieren</button><button type="button" data-skip>Überspringen</button></div></div>';
+  dialog.innerHTML = '<div class="intro-body"><div class="intro-top"><span>SPIELLAB · FÜR DEIN IPHONE</span><button type="button" data-close aria-label="Tutorial schließen">×</button></div><img src="/icon-180.png" alt="" width="80" height="80"><p class="intro-count" aria-live="polite"></p><h2 id="intro-title" tabindex="-1"></h2><p class="intro-subtitle"></p><p class="intro-copy"></p><div class="intro-actions"><button type="button" data-back>Zurück</button><button type="button" data-next>Weiter</button></div><div class="intro-footer"><button type="button" data-install>Auf dem iPhone installieren</button><button type="button" data-skip>Überspringen</button></div></div>';
   document.body.append(dialog);
   let step = 0;
   let returnFocus;
