@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="de" data-app="human-design">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Human Design Selbstanalyse</title>
+<meta name="description" content="Eigene Human-Design-Analyse: echte Chart-Berechnung aus Geburtsdatum, -zeit und -ort, mit Erklärung, Reflexionsfragen und PDF-Export.">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="HD Analyse">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#F5F4F2">
+
+
+
+<style>
+  :root{
+    --ink:#18202E; --teal:#0E7F93; --cyan:#1FAFC7; --magenta:#E8489A; --beere:#C42E7C;
+    --slate:#3A4250; --grau:#5A6270; --papier:#F5F4F2; --weiss:#FFFFFF;
+    --hairline:rgba(24,32,46,0.1); --grid:rgba(24,32,46,0.045);
+    --bg:var(--papier); --fg:var(--slate); --card:var(--weiss); --head:var(--ink);
+    color-scheme: light;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background-color:var(--bg);
+    background-image:linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:48px 48px;
+    color:var(--fg); font-family:'Montserrat',Arial,Helvetica,sans-serif; -webkit-font-smoothing:antialiased;
+  }
+  .app{
+    max-width:640px; margin:0 auto; min-height:100vh;
+    padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px));
+    padding-top:env(safe-area-inset-top,0px); padding-bottom:calc(92px + env(safe-area-inset-bottom,0px));
+  }
+  header.top{
+    position:sticky; top:env(safe-area-inset-top,0px); z-index:20; background:var(--bg);
+    padding-block:14px 11px; display:flex; align-items:baseline; justify-content:space-between;
+    border-bottom:1px solid var(--hairline);
+  }
+  .wordmark{font-weight:400;letter-spacing:.3em;font-size:13px;color:var(--head);text-transform:uppercase;}
+  .wordmark b{font-weight:600;color:var(--beere);}
+  .chapter-label{font-size:10px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--teal);}
+
+  .connector{display:flex;align-items:center;gap:0;height:16px;margin:24px 0 20px;}
+  .connector svg{display:block;flex:none;}
+  .connector .line{flex:1;height:1px;background:linear-gradient(90deg,var(--magenta),var(--cyan));}
+
+  .view{display:none;}
+  .view.active{display:block;}
+
+  .cover{padding-top:7vh;text-align:center;}
+  .monogram{margin:0 auto 20px;width:72px;height:72px;}
+  .claim{margin-top:6px;font-size:10px;font-weight:600;letter-spacing:.26em;text-transform:uppercase;}
+  .claim .teal{color:var(--teal);} .claim .beere{color:var(--beere);}
+  h1.title{margin:24px 0 6px;font-weight:300;letter-spacing:.06em;text-transform:uppercase;font-size:27px;line-height:1.3;color:var(--head);text-wrap:balance;}
+  p.lede{max-width:48ch;margin:14px auto 0;font-size:14.5px;line-height:1.7;color:var(--grau);text-align:left;}
+  .cover p.lede{text-align:center;}
+  .enter-row{display:flex;gap:12px;justify-content:center;margin-top:34px;flex-wrap:wrap;}
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:999px;
+    font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+    border:1px solid var(--teal);color:var(--teal);background:none;cursor:pointer;text-decoration:none;font-family:inherit;
+  }
+  .pill.filled{background:var(--teal);color:#fff;border-color:var(--teal);}
+  .pill.beere{border-color:var(--beere);color:var(--beere);}
+  .pill.beere.filled{background:var(--beere);color:#fff;}
+  .pill:disabled{opacity:.4;cursor:not-allowed;}
+  .pill:active:not(:disabled){background:var(--ink);border-color:var(--ink);color:#fff;}
+
+  .eyebrow{font-size:10.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--teal);margin-bottom:8px;}
+  .eyebrow::before{content:"";display:block;width:24px;height:2px;margin-bottom:8px;background:var(--magenta);}
+
+  .card{background:var(--card);border-top:1px solid var(--ink);padding:18px 0 22px;margin-bottom:4px;}
+  .card + .card{border-top:1px solid var(--hairline);}
+  .card p{font-size:14.5px;line-height:1.7;margin:0 0 10px;color:var(--fg);}
+  .card p:last-child{margin-bottom:0;}
+  h2.h{font-weight:500;letter-spacing:.03em;font-size:16px;color:var(--head);margin:0 0 10px;}
+
+  .callout{background:var(--card);border-left:3px solid var(--magenta);padding:14px 16px;border-radius:0 10px 10px 0;margin:14px 0;}
+  .callout .label{font-size:9.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--magenta);margin-bottom:6px;}
+  .callout p{font-size:13.5px;line-height:1.65;margin:0;color:var(--fg);}
+  .callout.cyan{border-left-color:var(--cyan);} .callout.cyan .label{color:var(--teal);}
+  .callout.beere{border-left-color:var(--beere);} .callout.beere .label{color:var(--beere);}
+
+  details.faq{border-bottom:1px solid var(--hairline);padding:14px 0;}
+  details.faq summary{cursor:pointer;font-weight:500;font-size:14px;color:var(--head);list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+  details.faq summary::-webkit-details-marker{display:none;}
+  details.faq summary::after{content:"+";font-size:18px;color:var(--teal);font-weight:400;flex:none;}
+  details.faq[open] summary::after{content:"–";}
+  details.faq p{font-size:13.5px;line-height:1.7;color:var(--grau);margin:10px 0 0;}
+
+  .tagrow{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px;}
+  .tag{font-size:10.5px;font-weight:500;letter-spacing:.04em;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--hairline);color:var(--slate);}
+  .tag.on{background:var(--teal);border-color:var(--teal);color:#fff;}
+
+  /* Form */
+  .field{margin-bottom:18px;}
+  .field label{display:block;font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--grau);margin-bottom:7px;}
+  .field input[type="text"], .field input[type="date"], .field input[type="time"], .field select, .field textarea{
+    width:100%;font-family:inherit;font-size:14.5px;color:var(--head);background:var(--card);
+    border:1px solid var(--hairline);border-radius:10px;padding:12px 14px;
+  }
+  .field textarea{resize:vertical;min-height:64px;line-height:1.6;}
+  .field .hint{font-size:11.5px;color:var(--grau);margin-top:6px;line-height:1.5;}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .checkfield{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.6;color:var(--fg);margin:18px 0;}
+  .checkfield input{margin-top:3px;flex:none;}
+  .formcard{background:var(--card);border:1px solid var(--hairline);border-radius:14px;padding:20px 18px;margin:18px 0;}
+  .steplabel{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+  .steplabel .num{width:22px;height:22px;border-radius:50%;border:1.4px solid var(--beere);color:var(--beere);font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none;}
+  .steplabel span.t{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--head);}
+  .errbox{background:#fdeef4;border:1px solid var(--beere);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--beere);margin:14px 0;display:none;}
+  .errbox.show{display:block;}
+
+  /* Results */
+  .resultgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 20px;}
+  .stattile{background:var(--card);border:1px solid var(--hairline);border-radius:12px;padding:14px 14px;}
+  .stattile .k{font-size:9.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-bottom:5px;}
+  .stattile .v{font-size:15px;font-weight:500;color:var(--head);line-height:1.35;}
+
+  .bodygraph-wrap{display:flex;justify-content:center;margin:16px 0 8px;}
+  .bodygraph-wrap svg{width:100%;max-width:260px;height:auto;}
+
+  .centerlegend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px;}
+  .centerlegend .lg{font-size:10px;padding:5px 10px;border-radius:999px;border:1px solid var(--hairline);color:var(--grau);}
+  .centerlegend .lg.def{background:var(--ink);border-color:var(--ink);color:#fff;}
+
+  table.gatetable{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px;}
+  table.gatetable th{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--grau);text-align:left;font-weight:600;padding:6px 6px;border-bottom:1px solid var(--ink);}
+  table.gatetable td{padding:7px 6px;border-bottom:1px solid var(--hairline);color:var(--fg);}
+  table.gatetable td.pl{color:var(--grau);font-size:11px;}
+
+  .closing-tag{margin-top:30px;padding-top:16px;border-top:1px solid var(--hairline);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--grau);text-align:center;}
+
+  nav.tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--hairline);
+    padding:8px max(16px, env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px, env(safe-area-inset-left,0px));
+    display:flex;justify-content:center;gap:8px;
+  }
+  .tabbar .wrap{display:flex;max-width:640px;width:100%;justify-content:space-around;}
+  .tab{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:6px 8px;cursor:pointer;color:var(--grau);font-family:inherit;}
+  .tab .badge{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;border:1.4px solid var(--grau);color:var(--grau);}
+  .tab span.label{font-size:9px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;}
+  .tab.active{color:var(--teal);}
+  .tab.active .badge{border-color:var(--teal);background:var(--teal);color:#fff;}
+  .tab:focus-visible,.pill:focus-visible{outline:2px solid var(--teal);outline-offset:2px;}
+
+  @media print{
+    body{background:#fff !important;}
+    nav.tabbar, header.top, .no-print{display:none !important;}
+    .view{display:none !important;}
+    .view.print-active{display:block !important;}
+    .app{padding:0 !important;max-width:100% !important;}
+    .card{break-inside:avoid;}
+  }
+  @media (min-width:600px){ h1.title{font-size:32px;} }
+</style>
+<link rel="stylesheet" href="/mobile.css">
+<script defer src="/mobile.js"></script>
+</head>
+<body>
+<div class="app">
+
+  <header class="top no-print">
+    <span class="wordmark">KARDI<b>.</b></span>
+    <span class="chapter-label" id="chapterLabel">Start</span>
+  </header>
+
+  <!-- START -->
+  <section class="view active" id="view-start">
+    <div class="cover">
+      <svg class="monogram" viewBox="0 0 84 84" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="42" cy="42" r="38" stroke="var(--grau)" stroke-width="1" stroke-dasharray="3 5"/>
+        <circle cx="42" cy="6" r="3.2" fill="var(--magenta)"/><circle cx="42" cy="78" r="3.2" fill="var(--cyan)"/>
+        <path d="M42 20 L58 42 L42 64 L26 42 Z" stroke="var(--ink)" stroke-width="1.3"/>
+        <circle cx="42" cy="42" r="3" fill="var(--ink)"/>
+      </svg>
+      <div class="claim"><span class="teal">THINK DEEP.</span>&nbsp; <span class="beere">MAKE SIMPLE.</span></div>
+      <h1 class="title">Human Design<br>Selbstanalyse</h1>
+      <p class="lede">Eine eigene Human-Design-Analyse auf Basis deines Geburtsdatums, deiner Geburtszeit und -zone &ndash; mit echter astronomischer Berechnung, verständlicher Erklärung und PDF-Export.</p>
+      <div class="enter-row">
+        <a href="#wissen" class="pill">Erstmal verstehen →</a>
+        <a href="#analyse" class="pill filled">Analyse starten →</a>
+      </div>
+      <div class="callout" style="text-align:left;margin-top:40px;">
+        <div class="label">Wichtig, bevor es losgeht</div>
+        <p>Human Design ist ein symbolisches Reflexionssystem &ndash; keine wissenschaftlich anerkannte Diagnose und keine Tatsachenbehauptung über dich. Die <strong>Berechnung</strong> der Planetenpositionen zu deiner Geburt ist echte Astronomie; die <strong>Deutung</strong> (Typ, Autorität, Profil …) ist Interpretation, die du an deiner eigenen Erfahrung prüfen darfst. Nimm mit, was stimmig ist &ndash; lass den Rest liegen.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- WISSEN -->
+  <section class="view" id="view-wissen">
+    <div class="eyebrow">Grundlagen</div>
+    <h1 class="title" style="font-size:22px;text-align:left;">Was ist Human Design?</h1>
+    <p class="lede">Human Design verbindet Ideen aus Astrologie, I Ging, Kabbala, Chakren-Lehre und Biochemie zu einem Modell, das aus Geburtsdatum, -zeit und -ort ein sogenanntes &bdquo;Bodygraph&ldquo; errechnet. Es ist kein anerkanntes wissenschaftliches Verfahren &ndash; verstehe es als Sprache für Selbstreflexion, nicht als Fakt.</p>
+
+    <div class="connector"><svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="none" stroke="var(--magenta)" stroke-width="2"/></svg><span class="line"></span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="var(--cyan)"/></svg></div>
+
+    <div class="card">
+      <div class="eyebrow">01 · Zwei Zeitpunkte, ein Chart</div>
+      <h2 class="h">Personality &amp; Design</h2>
+      <p>Jedes Chart besteht aus zwei Ebenen: der <strong>Personality</strong> (bewusst, &bdquo;schwarz&ldquo;) &ndash; den Planetenpositionen exakt zu deiner Geburt &ndash; und dem <strong>Design</strong> (unbewusst, &bdquo;rot&ldquo;) &ndash; den Planetenpositionen rund 88 Tage davor, also zum Zeitpunkt, an dem dein Sonnenstand um 88° zurückliegt. Beide zusammen aktivieren die sogenannten &bdquo;Tore&ldquo; (Gates) in deinem Chart.</p>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">02 · Die 5 Typen</div>
+      <h2 class="h">Dein Energietyp &amp; deine Strategie</h2>
+      <p><strong>Generator</strong> &ndash; Strategie: auf Dinge reagieren, die dich ansprechen. <strong>Manifestierender Generator</strong> &ndash; reagieren, dann informieren. <strong>Manifestor</strong> &ndash; informieren, bevor du handelst. <strong>Projector</strong> &ndash; auf Einladung warten. <strong>Reflector</strong> &ndash; einen Mondzyklus (ca. 28 Tage) abwarten.</p>
+      <div class="callout cyan"><div class="label">Hinweis</div><p>Die Strategie ist als Experiment gedacht &ndash; probiere sie einige Wochen aus und beobachte, was sich dadurch verändert, statt sie als Regel zu befolgen.</p></div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">03 · Autorität</div>
+      <h2 class="h">Wie du (laut Modell) am ehesten zu stimmigen Entscheidungen kommst</h2>
+      <p>Die &bdquo;innere Autorität&ldquo; beschreibt, auf welchem Weg Klarheit bei dir entsteht: emotional über Zeit, körperlich-sakral im Moment, milz-intuitiv blitzartig, über den Willen/das Herz, im lauten Aussprechen, über eine vertraute Umgebung &ndash; oder, bei Reflectors, über einen vollen Mondzyklus.</p>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">04 · Profil</div>
+      <h2 class="h">Zwei Linien (1&ndash;6)</h2>
+      <p>Das Profil setzt sich aus der Linie deiner Personality-Sonne und der Linie deiner Design-Sonne zusammen, z.B. 4/6. Jede Linie steht für ein Lernmuster &ndash; vom Forscher (1) über den Entdecker (3) bis zum Vorbild (6).</p>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">05 · Zentren &amp; Definition</div>
+      <h2 class="h">Was in dir konstant ist &ndash; und was Welle macht</h2>
+      <p>9 Zentren, verbunden durch 36 Kanäle. Ein Zentrum gilt als &bdquo;definiert&ldquo;, wenn ein vollständiger Kanal zwischen zwei Zentren aktiviert ist. Definierte Zentren beschreiben eher konstante Energie/Themen, offene Zentren eher Bereiche, in denen du die Umgebung stärker aufnimmst &ndash; nicht besser oder schlechter, nur unterschiedlich.</p>
+    </div>
+
+    <div class="connector" style="margin-top:28px;"><svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="none" stroke="var(--magenta)" stroke-width="2"/></svg><span class="line"></span><svg width="10" height="10"><circle cx="5" cy="5" r="5" fill="var(--cyan)"/></svg></div>
+
+    <div class="eyebrow" style="margin-top:6px;">Fragen &amp; Antworten</div>
+    <h2 class="h" style="margin-bottom:14px;">Häufige Fragen</h2>
+
+    <details class="faq"><summary>Ist Human Design wissenschaftlich belegt?</summary><p>Nein. Es gibt keine anerkannten wissenschaftlichen Studien, die Human Design als Vorhersage- oder Persönlichkeitsmodell bestätigen. Die zugrundeliegende Planetenberechnung ist reale Astronomie &ndash; die Deutung der Gates/Typen/Autoritäten ist eine symbolische Interpretationsschicht ohne wissenschaftlichen Nachweis.</p></details>
+    <details class="faq"><summary>Wie genau ist die Berechnung in dieser App?</summary><p>Diese App berechnet die Positionen von Sonne, Mond, den Knoten und allen Planeten aus öffentlich dokumentierten astronomischen Formeln (u.a. JPL-Keplerelementen), direkt in deinem Browser &ndash; ohne Server, ohne dass deine Geburtsdaten irgendwohin übertragen werden. Die Genauigkeit liegt im Bereich weniger Bogenminuten, ausreichend für Tor und Linie. Je unsicherer deine Geburtszeit, desto unsicherer vor allem das <em>Profil</em> und einzelne Linien &ndash; Typ und Autorität sind meist robuster gegenüber kleinen Zeitabweichungen.</p></details>
+    <details class="faq"><summary>Was, wenn ich meine genaue Geburtszeit nicht kenne?</summary><p>Du kannst die Analyse trotzdem durchführen und die Unsicherheit markieren. Typ und definierte Zentren bleiben meist stabil über ±1&ndash;2 Stunden; Profil und manche Kanäle können kippen. Für ein verlässliches Ergebnis lohnt sich ein Blick in die Geburtsurkunde oder beim Standesamt.</p></details>
+    <details class="faq"><summary>Was passiert mit meinen Daten?</summary><p>Die gesamte Berechnung läuft lokal in deinem Browser (bzw. dem der Person, die diese Seite öffnet). Es gibt keine Datenbank und keinen Versand an einen Server &ndash; schließt du den Tab, ist nichts gespeichert, außer du exportierst dein Ergebnis selbst als PDF.</p></details>
+    <details class="faq"><summary>Darf ich das Ergebnis für andere Menschen nutzen?</summary><p>Ja &ndash; achte dabei auf Einfühlsamkeit: Ein HD-Chart ist eine Interpretationshilfe, kein Urteil über jemanden. Hol dir, wenn möglich, das Einverständnis der Person, bevor du ihr Chart mit anderen teilst.</p></details>
+
+    <p class="closing-tag">Weiter zur Analyse, wenn du bereit bist</p>
+    <div class="enter-row"><a href="#analyse" class="pill filled">Analyse starten →</a></div>
+  </section>
+
+  <!-- ANALYSE -->
+  <section class="view" id="view-analyse">
+    <div class="eyebrow">Durchführung</div>
+    <h1 class="title" style="font-size:22px;text-align:left;">Deine Analyse</h1>
+    <p class="lede">Für eine echte Berechnung brauchen wir Geburtsdatum, -uhrzeit und die Zeitzone/den Ort zur Geburt (zur korrekten Umrechnung in UTC &ndash; geografische Koordinaten selbst werden für Human Design nicht benötigt).</p>
+
+    <div class="formcard">
+      <div class="steplabel"><span class="num">1</span><span class="t">Wer bist du?</span></div>
+      <div class="field"><label for="f-name">Name (optional, erscheint nur im PDF)</label><input type="text" id="f-name" placeholder="z.B. Vorname"></div>
+    </div>
+
+    <div class="formcard">
+      <div class="steplabel"><span class="num">2</span><span class="t">Geburtsdatum &amp; -zeit</span></div>
+      <div class="row2">
+        <div class="field"><label for="f-date">Geburtsdatum</label><input type="date" id="f-date" required></div>
+        <div class="field"><label for="f-time">Geburtszeit (lokal)</label><input type="time" id="f-time" required></div>
+      </div>
+      <div class="field">
+        <label for="f-tz">Zeitzone / Ort zur Geburt</label>
+        <select id="f-tz"></select>
+        <div class="hint">Wir rechnen deine lokale Geburtszeit anhand der historischen Zeitzonenregeln (inkl. Sommerzeit) automatisch in UTC um.</div>
+      </div>
+      <div class="checkfield"><input type="checkbox" id="f-unsicher"><label for="f-unsicher">Meine Geburtszeit ist nicht ganz sicher (±mehrere Stunden)</label></div>
+    </div>
+
+    <div class="formcard">
+      <div class="steplabel"><span class="num">3</span><span class="t">Zwei kurze Reflexionsfragen (optional)</span></div>
+      <div class="field"><label for="f-q1">Worüber möchtest du durch diese Analyse mehr Klarheit bekommen?</label><textarea id="f-q1" placeholder="z.B. Entscheidungen, Beziehungen, Arbeit …"></textarea></div>
+      <div class="field"><label for="f-q2">Wie triffst du aktuell die meisten deiner Entscheidungen?</label><textarea id="f-q2" placeholder="z.B. aus dem Bauch, nach Abwägen, nach Rücksprache …"></textarea></div>
+      <div class="hint" style="margin-top:-6px;">Deine Antworten erscheinen &ndash; wenn ausgefüllt &ndash; unverändert im Ergebnis und im PDF-Export.</div>
+    </div>
+
+    <div class="checkfield">
+      <input type="checkbox" id="f-consent">
+      <label for="f-consent">Mir ist klar: Das ist ein Reflexionswerkzeug, keine wissenschaftliche, medizinische, rechtliche oder finanzielle Beratung.</label>
+    </div>
+
+    <div class="errbox" id="f-error"></div>
+
+    <div class="enter-row" style="margin-top:8px;">
+      <button class="pill filled beere" id="btn-run">Analyse durchführen →</button>
+    </div>
+  </section>
+
+  <!-- ERGEBNIS -->
+  <section class="view" id="view-ergebnis">
+    <div id="ergebnis-empty">
+      <div class="eyebrow">Ergebnis</div>
+      <h1 class="title" style="font-size:22px;text-align:left;">Noch keine Analyse</h1>
+      <p class="lede">Führe zuerst unter &bdquo;Analyse&ldquo; deine Berechnung durch &ndash; das Ergebnis erscheint danach hier.</p>
+      <div class="enter-row"><a href="#analyse" class="pill filled">Zur Analyse →</a></div>
+    </div>
+    <div id="ergebnis-content" style="display:none;"></div>
+  </section>
+
+  <nav class="tabbar no-print" aria-label="Hauptnavigation">
+    <div class="wrap">
+      <button class="tab" id="tab-start" data-view="start"><span class="badge">✶</span><span class="label">Start</span></button>
+      <button class="tab" id="tab-wissen" data-view="wissen"><span class="badge">?</span><span class="label">Wissen</span></button>
+      <button class="tab" id="tab-analyse" data-view="analyse"><span class="badge">≋</span><span class="label">Analyse</span></button>
+      <button class="tab" id="tab-ergebnis" data-view="ergebnis"><span class="badge">⬡</span><span class="label">Ergebnis</span></button>
+    </div>
+  </nav>
+</div>
+
+<script>
+/* =========================================================================
+   HUMAN DESIGN ENGINE
+   Real astronomical calculation (JPL low-precision Keplerian elements +
+   classical Sun/Moon formulas), entirely client-side. See "Wissen" tab for
+   the epistemic framing: the astronomy is real, the HD interpretation layer
+   is a symbolic reflection system, not a validated scientific one.
+   ========================================================================= */
+(function(){
+  "use strict";
+
+  function normDeg(d){ d = d % 360; if(d<0) d+=360; return d; }
+  function rad(d){ return d*Math.PI/180; }
+  function deg(r){ return r*180/Math.PI; }
+
+  function julianDayUTC(y,m,d,hoursUTC){
+    if(m<=2){ y-=1; m+=12; }
+    const A = Math.floor(y/100);
+    const B = 2 - A + Math.floor(A/4);
+    return Math.floor(365.25*(y+4716)) + Math.floor(30.6001*(m+1)) + d + hoursUTC/24 + B - 1524.5;
+  }
+  const J2000 = 2451545.0;
+
+  function kepler(M_deg, e){
+    const M = rad(normDeg(M_deg));
+    let E = M;
+    for(let i=0;i<12;i++){
+      const dE = (E - e*Math.sin(E) - M)/(1 - e*Math.cos(E));
+      E -= dE;
+      if(Math.abs(dE) < 1e-10) break;
+    }
+    return E;
+  }
+
+  function sunMoon(jd){
+    const d = jd - 2451543.5;
+    const w_s = normDeg(282.9404 + 4.70935e-5*d);
+    const e_s = 0.016709 - 1.151e-9*d;
+    const M_s = normDeg(356.0470 + 0.9856002585*d);
+    const E_s = normDeg(M_s + (180/Math.PI)*e_s*Math.sin(rad(M_s))*(1+e_s*Math.cos(rad(M_s))));
+    const xv_s = Math.cos(rad(E_s)) - e_s;
+    const yv_s = Math.sqrt(1-e_s*e_s)*Math.sin(rad(E_s));
+    const lonsun = normDeg(deg(Math.atan2(yv_s,xv_s)) + w_s);
+
+    const N_m = normDeg(125.1228 - 0.0529538083*d);
+    const w_m = normDeg(318.0634 + 0.1643573223*d);
+    const a_m = 60.2666, e_m = 0.054900;
+    const M_m = normDeg(115.3654 + 13.0649929509*d);
+    let E_m = deg(kepler(M_m, e_m));
+    for(let i=0;i<6;i++){
+      E_m = E_m - (E_m - (180/Math.PI)*e_m*Math.sin(rad(E_m)) - M_m)/(1 - e_m*Math.cos(rad(E_m)));
+    }
+    const xv_m = a_m*(Math.cos(rad(E_m)) - e_m);
+    const yv_m = a_m*Math.sqrt(1-e_m*e_m)*Math.sin(rad(E_m));
+    const v_m = deg(Math.atan2(yv_m,xv_m));
+    let lonmoon = normDeg(v_m + w_m + N_m);
+
+    const Ls = normDeg(M_s + w_s), Lm = normDeg(M_m + w_m + N_m);
+    const D = normDeg(Lm - Ls), F = normDeg(Lm - N_m);
+    lonmoon += -1.274*Math.sin(rad(M_m-2*D)) + 0.658*Math.sin(rad(2*D)) - 0.186*Math.sin(rad(M_s))
+      - 0.059*Math.sin(rad(2*M_m-2*D)) - 0.057*Math.sin(rad(M_m-2*D+M_s)) + 0.053*Math.sin(rad(M_m+2*D))
+      + 0.046*Math.sin(rad(2*D-M_s)) + 0.041*Math.sin(rad(M_m-M_s)) - 0.035*Math.sin(rad(D))
+      - 0.031*Math.sin(rad(M_m+M_s)) - 0.015*Math.sin(rad(2*F-2*D)) + 0.011*Math.sin(rad(M_m-4*D));
+
+    return { lonsun, lonmoon: normDeg(lonmoon), nnode: N_m };
+  }
+
+  const PLANETS = {
+    mercury:{a:[0.38709927,0.00000037],e:[0.20563593,0.00001906],I:[7.00497902,-0.00594749],L:[252.25032350,149472.67411175],peri:[77.45779628,0.16047689],node:[48.33076593,-0.12534081]},
+    venus:{a:[0.72333566,0.00000390],e:[0.00677672,-0.00004107],I:[3.39467605,-0.00078890],L:[181.97909950,58517.81538729],peri:[131.60246718,0.00268329],node:[76.67984255,-0.27769418]},
+    mars:{a:[1.52371034,0.00001847],e:[0.09339410,0.00007882],I:[1.84969142,-0.00813131],L:[-4.55343205,19140.30268499],peri:[-23.94362959,0.44441088],node:[49.55953891,-0.29257343]},
+    jupiter:{a:[5.20288700,-0.00011607],e:[0.04838624,-0.00013253],I:[1.30439695,-0.00183714],L:[34.39644051,3034.74612775],peri:[14.72847983,0.21252668],node:[100.47390909,0.20469106]},
+    saturn:{a:[9.53667594,-0.00125060],e:[0.05386179,-0.00050991],I:[2.48599187,0.00193609],L:[49.95424423,1222.49362201],peri:[92.59887831,-0.41897216],node:[113.66242448,-0.28867794]},
+    uranus:{a:[19.18916464,-0.00196176],e:[0.04725744,-0.00004397],I:[0.77263783,-0.00242939],L:[313.23810451,428.48202785],peri:[170.95427630,0.40805281],node:[74.01692503,0.04240589]},
+    neptune:{a:[30.06992276,0.00026291],e:[0.00859048,0.00005105],I:[1.77004347,0.00035372],L:[-55.12002969,218.45945325],peri:[44.96476227,-0.32241464],node:[131.78422574,-0.00508664]},
+    pluto:{a:[39.48168677,-0.00076912],e:[0.24880766,0.00006465],I:[17.14175,0.0003075],L:[238.92881,145.20775],peri:[224.06676,-0.0367361],node:[110.30347,-0.0103694]}
+  };
+  const EARTH = {a:[1.00000261,0.00000562],e:[0.01671123,-0.00004392],I:[-0.00001531,-0.01294668],L:[100.46457166,35999.37244981],peri:[102.93768193,0.32327364],node:[0.0,0.0]};
+
+  function helioPos(el, T){
+    const a = el.a[0]+el.a[1]*T, e = el.e[0]+el.e[1]*T, I = el.I[0]+el.I[1]*T;
+    const L = normDeg(el.L[0]+el.L[1]*T), peri = normDeg(el.peri[0]+el.peri[1]*T), node = normDeg(el.node[0]+el.node[1]*T);
+    const w = normDeg(peri-node), M = normDeg(L-peri);
+    const E = deg(kepler(M,e));
+    const xv = a*(Math.cos(rad(E))-e), yv = a*Math.sqrt(1-e*e)*Math.sin(rad(E));
+    const r = Math.sqrt(xv*xv+yv*yv), v = deg(Math.atan2(yv,xv));
+    const vw = rad(v+w), Nn = rad(node), Ii = rad(I);
+    return {
+      xh: r*(Math.cos(Nn)*Math.cos(vw) - Math.sin(Nn)*Math.sin(vw)*Math.cos(Ii)),
+      yh: r*(Math.sin(Nn)*Math.cos(vw) + Math.cos(Nn)*Math.sin(vw)*Math.cos(Ii))
+    };
+  }
+
+  function planetLongitudes(jd){
+    const T = (jd-J2000)/36525;
+    const earth = helioPos(EARTH,T);
+    const out = {};
+    for(const name of Object.keys(PLANETS)){
+      const p = helioPos(PLANETS[name],T);
+      out[name] = normDeg(deg(Math.atan2(p.yh-earth.yh, p.xh-earth.xh)));
+    }
+    return out;
+  }
+
+  function allLongitudes(jd){
+    const sm = sunMoon(jd);
+    const pl = planetLongitudes(jd);
+    const sun = sm.lonsun, nnode = normDeg(sm.nnode);
+    return {
+      sun, earth: normDeg(sun+180), moon: sm.lonmoon,
+      nnode, snode: normDeg(nnode+180),
+      mercury: pl.mercury, venus: pl.venus, mars: pl.mars, jupiter: pl.jupiter,
+      saturn: pl.saturn, uranus: pl.uranus, neptune: pl.neptune, pluto: pl.pluto
+    };
+  }
+
+  const GATE_ORDER = [25,17,21,51,42,3,27,24,2,23,8,20,16,35,45,12,15,52,39,53,62,56,31,33,7,4,29,59,40,64,47,6,46,18,48,57,32,50,28,44,1,43,14,34,9,5,26,11,10,58,38,54,61,60,41,19,13,49,30,55,37,63,22,36];
+  const WHEEL_START = -1.75;
+
+  function gateLine(lonDeg){
+    const offset = normDeg(lonDeg - WHEEL_START);
+    const gateIndex = Math.floor(offset/5.625);
+    const rem = offset - gateIndex*5.625;
+    return { gate: GATE_ORDER[gateIndex], line: Math.floor(rem/0.9375)+1 };
+  }
+
+  function findDesignJD(birthJD){
+    const target = normDeg(sunMoon(birthJD).lonsun - 88);
+    let guess = birthJD - 88.736;
+    for(let i=0;i<10;i++){
+      let diff = normDeg(sunMoon(guess).lonsun - target);
+      if(diff>180) diff -= 360;
+      guess -= diff/0.9856;
+    }
+    return guess;
+  }
+
+  function chartOf(jd){
+    const lon = allLongitudes(jd);
+    const g = {};
+    for(const k of Object.keys(lon)) g[k] = gateLine(lon[k]);
+    return g;
+  }
+
+  const CENTERS = {
+    head:[64,61,63], ajna:[4,11,17,24,43,47], throat:[8,12,16,20,23,31,33,35,45,56,62],
+    g:[1,2,7,10,13,15,25,46], sacral:[3,5,9,14,27,29,34,42,59], solarplexus:[6,22,30,36,37,49,55],
+    spleen:[18,28,32,44,48,50,57], root:[19,38,39,41,52,53,54,58,60], heart:[21,26,40,51]
+  };
+  const CENTER_LABEL = { head:"Kopf", ajna:"Ajna", throat:"Kehle", g:"G-Zentrum", sacral:"Sakral", solarplexus:"Solarplexus", spleen:"Milz", root:"Wurzel", heart:"Herz / Ego" };
+  const GATE_CENTER = {};
+  for(const c of Object.keys(CENTERS)) for(const gt of CENTERS[c]) GATE_CENTER[gt]=c;
+
+  const CHANNELS = [[1,8],[2,14],[3,60],[4,63],[5,15],[6,59],[7,31],[9,52],[10,20],[10,34],[10,57],
+  [11,56],[12,22],[13,33],[16,48],[17,62],[18,58],[19,49],[20,34],[20,57],[21,45],[23,43],[24,61],
+  [25,51],[26,44],[27,50],[28,38],[29,46],[30,41],[32,54],[34,57],[35,36],[37,40],[39,55],[42,53],[47,64]];
+
+  function computeHD(jdBirth){
+    const jdDesign = findDesignJD(jdBirth);
+    const personality = chartOf(jdBirth);
+    const design = chartOf(jdDesign);
+
+    const gateSet = new Set();
+    for(const k of Object.keys(personality)) gateSet.add(personality[k].gate);
+    for(const k of Object.keys(design)) gateSet.add(design[k].gate);
+
+    const definedChannels = CHANNELS.filter(([a,b])=>gateSet.has(a)&&gateSet.has(b));
+    const centers = new Set();
+    for(const [a,b] of definedChannels){ centers.add(GATE_CENTER[a]); centers.add(GATE_CENTER[b]); }
+
+    // connectivity (BFS) over defined-channel graph restricted to defined centers
+    function connected(a,b){
+      if(a===b) return true;
+      const adj = {};
+      for(const [x,y] of definedChannels){
+        const ca=GATE_CENTER[x], cb=GATE_CENTER[y];
+        (adj[ca]=adj[ca]||[]).push(cb); (adj[cb]=adj[cb]||[]).push(ca);
+      }
+      const seen = new Set([a]); const queue=[a];
+      while(queue.length){ const cur=queue.shift(); if(cur===b) return true; for(const n of (adj[cur]||[])) if(!seen.has(n)){seen.add(n); queue.push(n);} }
+      return false;
+    }
+
+    // definition groups (connected components among defined centers)
+    const adj2 = {};
+    for(const [x,y] of definedChannels){ const ca=GATE_CENTER[x], cb=GATE_CENTER[y]; (adj2[ca]=adj2[ca]||new Set()).add(cb); (adj2[cb]=adj2[cb]||new Set()).add(ca); }
+    const visited = new Set(); let groups = 0;
+    for(const c of centers){
+      if(visited.has(c)) continue;
+      groups++; const stack=[c];
+      while(stack.length){ const cur=stack.pop(); if(visited.has(cur)) continue; visited.add(cur); for(const n of (adj2[cur]||[])) if(!visited.has(n)) stack.push(n); }
+    }
+
+    let type;
+    if(centers.size===0) type = "Reflector";
+    else if(centers.has("sacral")) type = connected("sacral","throat") ? "Manifestierender Generator" : "Generator";
+    else if(centers.has("throat") && (connected("throat","heart")||connected("throat","solarplexus")||connected("throat","root"))) type = "Manifestor";
+    else type = "Projector";
+
+    let authority;
+    if(centers.has("solarplexus")) authority = "Emotional";
+    else if(centers.has("sacral")) authority = "Sakral";
+    else if(centers.has("spleen")) authority = "Milz (Splenic)";
+    else if(centers.has("heart") && connected("heart","throat")) authority = "Ego/Herz";
+    else if(centers.has("g") && centers.has("throat") && connected("g","throat")) authority = "Selbst-Projiziert";
+    else if(centers.has("throat")) authority = "Mental / Umwelt";
+    else authority = "Mond (Lunar)";
+
+    let definitionLabel;
+    if(groups===0) definitionLabel = "Keine Definition";
+    else if(groups===1) definitionLabel = "Einfache Definition";
+    else if(groups===2) definitionLabel = "Split-Definition";
+    else if(groups===3) definitionLabel = "Dreifache Split-Definition";
+    else definitionLabel = "Vierfache Split-Definition";
+
+    const profile = personality.sun.line + "/" + design.sun.line;
+    const crossAngle = personality.sun.line <= 4 ? "Right Angle (Inkarnationskreuz der Spannung/Initiation, je nach Toren)" : "Left Angle (Inkarnationskreuz der Juxtaposition/Umgebung, je nach Toren)";
+
+    return { jdBirth, jdDesign, personality, design, gateSet, definedChannels, centers, groups, type, authority, definitionLabel, profile, crossAngle };
+  }
+
+  window.HD = { julianDayUTC, computeHD, CENTER_LABEL, CENTERS, CHANNELS, GATE_CENTER };
+})();
+</script>
+
+<script>
+/* ===================== UI / APP LOGIC ===================== */
+(function(){
+  "use strict";
+  var views = ["start","wissen","analyse","ergebnis"];
+  var labels = {start:"Start", wissen:"Wissen", analyse:"Analyse", ergebnis:"Ergebnis"};
+
+  function show(name){
+    if(views.indexOf(name)===-1) name="start";
+    views.forEach(function(v){
+      document.getElementById("view-"+v).classList.toggle("active", v===name);
+      var tab = document.getElementById("tab-"+v);
+      if(tab) { tab.classList.toggle("active", v===name); if(v===name) tab.setAttribute("aria-current","page"); else tab.removeAttribute("aria-current"); }
+    });
+    document.getElementById("chapterLabel").textContent = labels[name];
+    window.scrollTo(0,0);
+  }
+  document.querySelectorAll(".tab").forEach(function(btn){
+    btn.addEventListener("click", function(){ location.hash = btn.getAttribute("data-view"); });
+  });
+  window.addEventListener("hashchange", function(){ show(location.hash.replace("#","")); });
+
+  // Timezone select (curated IANA list, grouped)
+  var TZ_GROUPS = {
+    "Europa": ["Europe/Berlin","Europe/Vienna","Europe/Zurich","Europe/London","Europe/Dublin","Europe/Paris","Europe/Madrid","Europe/Lisbon","Europe/Rome","Europe/Amsterdam","Europe/Brussels","Europe/Copenhagen","Europe/Oslo","Europe/Stockholm","Europe/Helsinki","Europe/Warsaw","Europe/Prague","Europe/Budapest","Europe/Bucharest","Europe/Athens","Europe/Istanbul","Europe/Moscow","Europe/Kyiv"],
+    "Nordamerika": ["America/New_York","America/Chicago","America/Denver","America/Los_Angeles","America/Anchorage","Pacific/Honolulu","America/Toronto","America/Vancouver","America/Mexico_City"],
+    "Mittel-/Südamerika": ["America/Bogota","America/Lima","America/Santiago","America/Sao_Paulo","America/Buenos_Aires","America/Caracas"],
+    "Afrika": ["Africa/Casablanca","Africa/Algiers","Africa/Tunis","Africa/Cairo","Africa/Lagos","Africa/Johannesburg","Africa/Nairobi","Africa/Addis_Ababa"],
+    "Naher Osten / Zentralasien": ["Asia/Jerusalem","Asia/Beirut","Asia/Dubai","Asia/Tehran","Asia/Baku","Asia/Karachi","Asia/Tashkent"],
+    "Süd-/Ostasien": ["Asia/Kolkata","Asia/Dhaka","Asia/Bangkok","Asia/Jakarta","Asia/Shanghai","Asia/Hong_Kong","Asia/Taipei","Asia/Seoul","Asia/Tokyo","Asia/Manila","Asia/Singapore"],
+    "Ozeanien": ["Australia/Perth","Australia/Adelaide","Australia/Sydney","Australia/Brisbane","Pacific/Auckland","Pacific/Fiji"]
+  };
+  var tzSel = document.getElementById("f-tz");
+  Object.keys(TZ_GROUPS).forEach(function(group){
+    var og = document.createElement("optgroup"); og.label = group;
+    TZ_GROUPS[group].forEach(function(tz){
+      var opt = document.createElement("option"); opt.value = tz; opt.textContent = tz.replace(/_/g," ").replace("/"," – ");
+      if(tz==="Europe/Berlin") opt.selected = true;
+      og.appendChild(opt);
+    });
+    tzSel.appendChild(og);
+  });
+
+  // Get UTC offset (minutes) for an IANA timezone at a given UTC Date guess
+  function tzOffsetMinutes(timeZone, date){
+    var dtf = new Intl.DateTimeFormat('en-US', {timeZone:timeZone, hourCycle:'h23', year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    var parts = dtf.formatToParts(date).reduce(function(acc,p){ acc[p.type]=p.value; return acc; },{});
+    var asUTC = Date.UTC(parts.year, parts.month-1, parts.day, parts.hour===24?0:parts.hour, parts.minute, parts.second);
+    return (asUTC - date.getTime())/60000;
+  }
+  // Convert local wall-clock (Y,M,D,h,m) in given tz to a UTC Date, resolving historical DST
+  function localToUTC(y,mo,d,h,mi,timeZone){
+    var guess = new Date(Date.UTC(y,mo-1,d,h,mi,0));
+    for(var i=0;i<2;i++){
+      var offset = tzOffsetMinutes(timeZone, guess);
+      guess = new Date(Date.UTC(y,mo-1,d,h,mi,0) - offset*60000);
+    }
+    return guess;
+  }
+
+  function fmtDeg(n){ return n.toFixed(1)+"\u00b0"; }
+
+  function runAnalysis(){
+    var err = document.getElementById("f-error");
+    err.className = "errbox"; err.textContent = "";
+    var dateVal = document.getElementById("f-date").value;
+    var timeVal = document.getElementById("f-time").value;
+    var tz = document.getElementById("f-tz").value;
+    var consent = document.getElementById("f-consent").checked;
+    if(!dateVal || !timeVal){ err.textContent = "Bitte Geburtsdatum und -uhrzeit angeben."; err.className="errbox show"; return; }
+    if(!consent){ err.textContent = "Bitte bestätige den Hinweis zur Nutzung, bevor wir rechnen."; err.className="errbox show"; return; }
+
+    var dp = dateVal.split("-").map(Number);
+    var tp = timeVal.split(":").map(Number);
+    var utcDate = localToUTC(dp[0],dp[1],dp[2],tp[0],tp[1],tz);
+    var jd = HD.julianDayUTC(utcDate.getUTCFullYear(), utcDate.getUTCMonth()+1, utcDate.getUTCDate(),
+      utcDate.getUTCHours() + utcDate.getUTCMinutes()/60 + utcDate.getUTCSeconds()/3600);
+
+    var result = HD.computeHD(jd);
+    renderResult(result, {
+      name: document.getElementById("f-name").value.trim(),
+      q1: document.getElementById("f-q1").value.trim(),
+      q2: document.getElementById("f-q2").value.trim(),
+      unsicher: document.getElementById("f-unsicher").checked,
+      dateVal: dateVal, timeVal: timeVal, tz: tz
+    });
+    location.hash = "ergebnis";
+  }
+  document.getElementById("btn-run").addEventListener("click", runAnalysis);
+
+  var TYPE_INFO = {
+    "Generator": {strategie:"Auf Dinge reagieren, die dich konkret ansprechen", signatur:"Zufriedenheit", nichtself:"Frustration"},
+    "Manifestierender Generator": {strategie:"Reagieren – und andere informieren, bevor du loslegst", signatur:"Zufriedenheit", nichtself:"Frustration & Ungeduld"},
+    "Manifestor": {strategie:"Andere informieren, bevor du handelst", signatur:"Frieden", nichtself:"Wut"},
+    "Projector": {strategie:"Auf Einladung warten (für die großen Themen)", signatur:"Erfolg", nichtself:"Verbitterung"},
+    "Reflector": {strategie:"Einen vollen Mondzyklus (~28 Tage) abwarten", signatur:"Überraschung", nichtself:"Enttäuschung"}
+  };
+  var AUTH_INFO = {
+    "Emotional": "Klarheit entsteht über Zeit, nicht im Moment – eine Nacht oder mehrere Tage für wichtige Entscheidungen gelten als hilfreich.",
+    "Sakral": "Eine spürbare körperliche Antwort auf konkrete Fragen im Moment – ein Gefühl von Weite oder Enge.",
+    "Milz (Splenic)": "Ein leiser, spontaner Impuls im Jetzt, der sich oft nur einmal meldet.",
+    "Ego/Herz": "Klarheit zeigt sich oft darin, wofür du wirklich Willen/Kraft aufbringen willst – das Aussprechen kann helfen, es zu prüfen.",
+    "Selbst-Projiziert": "Du hörst oft erst beim Aussprechen, was stimmt – im Gespräch mit jemandem, dem du vertraust.",
+    "Mental / Umwelt": "Klarheit entsteht eher im Austausch mit vertrauten Menschen oder einer vertrauten Umgebung als allein im eigenen Kopf.",
+    "Mond (Lunar)": "Ein voller Mondzyklus kann helfen, bei großen Entscheidungen zu einer stabilen Einschätzung zu kommen."
+  };
+  var LINE_INFO = {1:"Forscher*in – Sicherheit durch Verstehen/Grundlagen",2:"Naturtalent – Begabung, die eingeladen werden will",
+    3:"Entdecker*in – Lernen durch Versuch, Irrtum, Erfahrung",4:"Netzwerker*in – Wirkung über persönliche Beziehungen",
+    5:"Projektionsfeld – wird mit Erwartungen anderer konfrontiert",6:"Vorbild – Erproben, Rückzug, gelebte Autorität"};
+
+  function bodygraphSVG(centers){
+    var pos = {
+      head:[150,28], ajna:[150,78], throat:[150,138], g:[150,208],
+      heart:[224,208], sacral:[150,292], spleen:[64,292], solarplexus:[236,292], root:[150,386]
+    };
+    var shapes = { head:"tri", ajna:"tri", throat:"sq", g:"dia", heart:"tri-s", sacral:"sq", spleen:"tri-l", solarplexus:"tri-r", root:"sq" };
+    var edges = [["head","ajna"],["ajna","throat"],["g","throat"],["g","sacral"],["g","spleen"],["g","heart"],
+      ["sacral","root"],["sacral","solarplexus"],["sacral","spleen"],["throat","solarplexus"],["throat","spleen"],
+      ["throat","heart"],["spleen","root"],["spleen","heart"],["root","solarplexus"],["solarplexus","heart"]];
+    function shapePath(type,x,y){
+      var s=22;
+      if(type==="sq") return '<rect x="'+(x-s*0.78)+'" y="'+(y-s*0.78)+'" width="'+(s*1.56)+'" height="'+(s*1.56)+'" />';
+      if(type==="dia") return '<polygon points="'+x+','+(y-s)+' '+(x+s)+','+y+' '+x+','+(y+s)+' '+(x-s)+','+y+'" />';
+      if(type==="tri") return '<polygon points="'+x+','+(y-s*0.9)+' '+(x+s)+','+(y+s*0.7)+' '+(x-s)+','+(y+s*0.7)+'" />';
+      if(type==="tri-s") return '<polygon points="'+x+','+(y-s*0.75)+' '+(x+s*0.85)+','+(y+s*0.6)+' '+(x-s*0.85)+','+(y+s*0.6)+'" transform="rotate(90 '+x+' '+y+')" />';
+      if(type==="tri-l") return '<polygon points="'+x+','+(y-s*0.9)+' '+(x+s)+','+(y+s*0.7)+' '+(x-s)+','+(y+s*0.7)+'" transform="rotate(-90 '+x+' '+y+')" />';
+      if(type==="tri-r") return '<polygon points="'+x+','+(y-s*0.9)+' '+(x+s)+','+(y+s*0.7)+' '+(x-s)+','+(y+s*0.7)+'" transform="rotate(90 '+x+' '+y+')" />';
+    }
+    var lines = edges.map(function(e){
+      var a=pos[e[0]], b=pos[e[1]];
+      return '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="var(--hairline)" stroke-width="2"/>';
+    }).join("");
+    var nodes = Object.keys(pos).map(function(c){
+      var p = pos[c], on = centers.has(c);
+      return '<g fill="'+(on?"var(--beere)":"var(--card)")+'" stroke="'+(on?"var(--beere)":"var(--grau)")+'" stroke-width="1.5">'+shapePath(shapes[c],p[0],p[1])+'</g>';
+    }).join("");
+    return '<svg viewBox="0 0 300 420" xmlns="http://www.w3.org/2000/svg">'+lines+nodes+'</svg>';
+  }
+
+  function gateRowsHTML(personality, design){
+    var order = ["sun","earth","moon","nnode","snode","mercury","venus","mars","jupiter","saturn","uranus","neptune","pluto"];
+    var nameMap = {sun:"Sonne",earth:"Erde",moon:"Mond",nnode:"Nordknoten",snode:"Südknoten",mercury:"Merkur",venus:"Venus",mars:"Mars",jupiter:"Jupiter",saturn:"Saturn",uranus:"Uranus",neptune:"Neptun",pluto:"Pluto"};
+    return order.map(function(k){
+      return '<tr><td>'+nameMap[k]+'</td><td class="pl">'+personality[k].gate+'.'+personality[k].line+'</td><td class="pl">'+design[k].gate+'.'+design[k].line+'</td></tr>';
+    }).join("");
+  }
+
+  function renderResult(r, meta){
+    var ti = TYPE_INFO[r.type] || {strategie:"–",signatur:"–",nichtself:"–"};
+    var centerList = Object.keys(HD.CENTER_LABEL);
+    var legend = centerList.map(function(c){
+      return '<span class="lg'+(r.centers.has(c)?" def":"")+'">'+HD.CENTER_LABEL[c]+'</span>';
+    }).join("");
+    var channelList = r.definedChannels.map(function(ch){ return ch[0]+"–"+ch[1]; }).join(", ") || "keine vollständigen Kanäle";
+
+    var qaBlock = "";
+    if(meta.q1 || meta.q2){
+      qaBlock = '<div class="card"><div class="eyebrow">Deine Reflexion</div>'
+        + (meta.q1 ? '<p><strong>Worüber mehr Klarheit?</strong><br>'+escapeHtml(meta.q1)+'</p>' : '')
+        + (meta.q2 ? '<p><strong>Wie triffst du aktuell Entscheidungen?</strong><br>'+escapeHtml(meta.q2)+'</p>' : '')
+        + '</div>';
+    }
+
+    var html = ''
+    + '<div class="eyebrow">Ergebnis'+(meta.name? ' · '+escapeHtml(meta.name):'')+'</div>'
+    + '<h1 class="title" style="font-size:22px;text-align:left;">'+r.type+'</h1>'
+    + '<p class="lede">Berechnet aus Geburtsdatum '+meta.dateVal+', '+meta.timeVal+' Uhr ('+meta.tz+').'+(meta.unsicher?' <strong>Hinweis:</strong> Geburtszeit als unsicher markiert – Profil/Linien können abweichen.':'')+'</p>'
+
+    + '<div class="resultgrid">'
+      + '<div class="stattile"><div class="k">Typ</div><div class="v">'+r.type+'</div></div>'
+      + '<div class="stattile"><div class="k">Strategie</div><div class="v">'+ti.strategie+'</div></div>'
+      + '<div class="stattile"><div class="k">Autorität</div><div class="v">'+r.authority+'</div></div>'
+      + '<div class="stattile"><div class="k">Profil</div><div class="v">'+r.profile+'</div></div>'
+      + '<div class="stattile"><div class="k">Definition</div><div class="v">'+r.definitionLabel+'</div></div>'
+      + '<div class="stattile"><div class="k">Kreuz-Winkel</div><div class="v" style="font-size:12.5px;">'+r.crossAngle+'</div></div>'
+    + '</div>'
+
+    + '<div class="card"><div class="eyebrow">Strategie &amp; Autorität im Detail</div>'
+      + '<p><strong>Strategie:</strong> '+ti.strategie+'. Signatur (wenn stimmig gelebt): <strong>'+ti.signatur+'</strong>. Nicht-Selbst-Thema (wenn gegen die Strategie gelebt): <strong>'+ti.nichtself+'</strong>.</p>'
+      + '<div class="callout cyan"><div class="label">Autorität: '+r.authority+'</div><p>'+(AUTH_INFO[r.authority]||"")+'</p></div>'
+    + '</div>'
+
+    + '<div class="card"><div class="eyebrow">Profil '+r.profile+'</div>'
+      + '<p><strong>'+r.profile.split("/")[0]+':</strong> '+LINE_INFO[r.personality.sun.line]+'</p>'
+      + '<p><strong>'+r.profile.split("/")[1]+' (unbewusst):</strong> '+LINE_INFO[r.design.sun.line]+'</p>'
+    + '</div>'
+
+    + '<div class="card"><div class="eyebrow">Zentren</div>'
+      + '<div class="bodygraph-wrap">'+bodygraphSVG(r.centers)+'</div>'
+      + '<div class="centerlegend">'+legend+'</div>'
+      + '<p style="text-align:center;font-size:12px;color:var(--grau);">Ausgefüllt = definiert · Umriss = offen</p>'
+      + '<p><strong>Definierte Kanäle:</strong> '+channelList+'</p>'
+    + '</div>'
+
+    + qaBlock
+
+    + '<div class="card"><div class="eyebrow">Tor &amp; Linie je Planet</div>'
+      + '<table class="gatetable"><thead><tr><th>Punkt</th><th>Personality</th><th>Design</th></tr></thead><tbody>'
+      + gateRowsHTML(r.personality, r.design)
+      + '</tbody></table>'
+      + '<p class="hint" style="margin-top:10px;">Format: Tor.Linie. Personality = exakter Geburtszeitpunkt, Design = ca. 88° Sonnenbogen (~88–89 Tage) davor.</p>'
+    + '</div>'
+
+    + '<p class="closing-tag">Reflexionswerkzeug, kein wissenschaftlicher Befund · berechnet mit KARDI. Human Design Engine</p>'
+
+    + '<div class="enter-row no-print"><button class="pill filled" id="btn-pdf">Als PDF exportieren →</button></div>';
+
+    document.getElementById("ergebnis-content").innerHTML = html;
+    document.getElementById("ergebnis-content").style.display = "block";
+    document.getElementById("ergebnis-empty").style.display = "none";
+    document.getElementById("btn-pdf").addEventListener("click", function(){
+      document.querySelectorAll(".view").forEach(function(v){ v.classList.remove("print-active"); });
+      document.getElementById("view-ergebnis").classList.add("print-active");
+      window.print();
+    });
+  }
+
+  function escapeHtml(s){ var d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
+
+  show(location.hash.replace("#","") || "start");
+})();
+</script>
+</body>
+</html>
