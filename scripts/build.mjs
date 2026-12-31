@@ -23,6 +23,29 @@ for (const app of apps) {
   await writeFile(`${out}/icon.svg`, svg);
   for (const size of [32, 180, 192, 512, 1024]) await sharp(Buffer.from(svg)).resize(size, size).removeAlpha().png().toFile(`${out}/${size === 32 ? 'favicon-32' : `icon-${size}`}.png`);
   await writeFile(`${out}/manifest.json`, JSON.stringify({ id: '/', name: app.name, short_name: app.short, lang: 'de', start_url: '/', scope: '/', display: 'standalone', background_color: app.color, theme_color: app.color, icons: [192, 512].map(size => ({ src: `/icon-${size}.png`, sizes: `${size}x${size}`, type: 'image/png', purpose: 'any maskable' })) }, null, 2));
+  if (app.id === 'paare') {
+    // CSS screen dimensions and pixel ratios; generate both launch orientations.
+    const screens = [[320,568,2],[375,667,2],[414,736,3],[375,812,3],
+      [414,896,2],[414,896,3],[390,844,3],[428,926,3],[393,852,3],
+      [430,932,3],[402,874,3],[440,956,3],[420,912,3]];
+    const links = [];
+    for (const [deviceWidth, deviceHeight, ratio] of screens) {
+      for (const orientation of ['portrait', 'landscape']) {
+        const width = (orientation === 'portrait' ? deviceWidth : deviceHeight) * ratio;
+        const height = (orientation === 'portrait' ? deviceHeight : deviceWidth) * ratio;
+        const iconSize = 96 * ratio;
+        const icon = await sharp(Buffer.from(svg)).resize(iconSize, iconSize).png().toBuffer();
+        const filename = `startup-${width}x${height}.png`;
+        const title = Buffer.from(`<svg width="${width}" height="${height}"><text x="50%" y="${Math.round(height / 2 + 84 * ratio)}" text-anchor="middle" font-family="Georgia,serif" font-size="${24 * ratio}" fill="${app.ink}">99 Fragen für Paare</text></svg>`);
+        await sharp({ create: { width, height, channels: 3, background: app.color } })
+          .composite([{ input: icon, left: Math.round((width - iconSize) / 2), top: Math.round(height / 2 - 64 * ratio) }, { input: title }])
+          .removeAlpha().png().toFile(`${out}/${filename}`);
+        links.push(`<link rel="apple-touch-startup-image" href="/${filename}" media="(device-width: ${deviceWidth}px) and (device-height: ${deviceHeight}px) and (-webkit-device-pixel-ratio: ${ratio}) and (orientation: ${orientation})">`);
+      }
+    }
+    const html = await readFile(`${out}/index.html`, 'utf8');
+    await writeFile(`${out}/index.html`, html.replace('<!-- iPhone startup images are added by the build. -->', links.join('\n')));
+  }
   const paths = await files(out);
   const hash = createHash('sha256');
   for (const file of paths) { hash.update(file); hash.update(await readFile(`${out}/${file}`)); }

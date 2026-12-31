@@ -36,8 +36,12 @@
   }
   function remember() { try { localStorage.setItem(key, 'done'); } catch { /* Storage may be unavailable in private/restricted browsing. */ } }
   function close() { remember(); dialog.close(); }
-  function open() { returnFocus = document.activeElement; step = 0; render(false); dialog.showModal(); dialog.querySelector('h2').focus(); }
-  tools.querySelector('button').addEventListener('click', open);
+  function open(initialStep = 0) { returnFocus = document.activeElement; step = initialStep; render(false); dialog.showModal(); dialog.querySelector('h2').focus(); }
+  tools.querySelector('button').addEventListener('click', () => open());
+  if (isPairs) document.addEventListener('click', event => {
+    if (event.target.closest('[data-app-tutorial]')) open();
+    if (event.target.closest('[data-app-install]')) open(steps.length);
+  });
   dialog.querySelector('[data-next]').addEventListener('click', () => { if (step >= steps.length - 1) close(); else { step++; render(); } });
   dialog.querySelector('[data-back]').addEventListener('click', () => { step = Math.max(0, step - 1); render(); });
   dialog.querySelector('[data-install]').addEventListener('click', () => { step = steps.length; render(); });

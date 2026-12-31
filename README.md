@@ -33,6 +33,14 @@ Home-Bildschirm → Hinzufügen** wählen. Dann über das neue Icon starten.
 Das ist eine installierbare Web-App, keine native App und keine App-Store-
 Veröffentlichung. Beide Apps lassen sich einzeln installieren.
 Das Menü **Hilfe** öffnet Tutorial und Installationsanleitung jederzeit erneut.
+In der Paarfragen-App führt **Home** unten (auf großen Bildschirmen oben)
+zur Startseite zurück, auch aus einer geöffneten Frage. **FAQ** beantwortet
+Fragen zu Installation, Spielablauf, Offline-Nutzung, Speicherung und Updates;
+dort lassen sich Tutorial und Installationshilfe direkt öffnen.
+Der Build generiert für die Paarfragen-App iPhone-Startbilder in 13
+Bildschirm-/Pixeldichte-Kombinationen, jeweils hoch und quer. Andere Geräte
+verwenden das Startverhalten ihres Browsers. Die Anzeige der Startbilder und
+die tatsächliche Installation müssen auf einem echten iPhone geprüft werden.
 Nur die Information, dass das Tutorial abgeschlossen/übersprungen wurde,
 wird lokal gespeichert; blockierter Speicher verhindert den Betrieb nicht.
 Es werden keine Geburtsdaten, Reflexionsantworten oder Gesprächsantworten

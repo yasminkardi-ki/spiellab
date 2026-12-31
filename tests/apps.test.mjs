@@ -71,3 +71,20 @@ for (const app of ['paare', 'human-design']) {
     }
   });
 }
+
+
+test('pair app: iPhone startup images match their screen media and are cached', async () => {
+  const dir = 'dist/paare';
+  const html = await read(`${dir}/index.html`);
+  const source = await read(`${dir}/sw.js`);
+  const assets = JSON.parse(source.match(/const ASSETS = (.*);/)[1]);
+  const links = [...html.matchAll(/<link rel="apple-touch-startup-image" href="([^"]+)" media="\(device-width: (\d+)px\) and \(device-height: (\d+)px\) and \(-webkit-device-pixel-ratio: (\d+)\) and \(orientation: (portrait|landscape)\)">/g)];
+  assert.equal(links.length, 26);
+  for (const [, path, w, h, scale, orientation] of links) {
+    const image = await sharp(`${dir}${path}`).metadata();
+    assert.equal(image.width, Number(orientation === 'portrait' ? w : h) * scale);
+    assert.equal(image.height, Number(orientation === 'portrait' ? h : w) * scale);
+    assert.equal(image.hasAlpha, false);
+    assert.ok(assets.includes(path));
+  }
+});

@@ -68,3 +68,21 @@ html[data-app="human-design"] .tabbar{background:#fffffff0;backdrop-filter:blur(
 @media(max-width:374px){#karten>div:last-child{grid-template-columns:1fr!important}.intro-body{padding:18px}.app-intro h2{font-size:26px}html[data-app="human-design"] .row2{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{transition:none!important;animation:none!important}}
 @media print{.app-tools,.app-intro,.mobile-tabs{display:none!important}}
+
+/* Pair app home and help: native details keep the FAQ usable without JS. */
+html[data-app="paare"] .desktop-app-link{font-size:12px;letter-spacing:.1em;color:#4a443c;font-weight:500}
+.app-faq{padding:clamp(32px,7vw,96px) clamp(20px,5vw,72px);scroll-margin-top:90px}
+.app-faq .faq-eyebrow{font-size:11px;letter-spacing:.2em;color:var(--app-muted);font-weight:600}
+.app-faq h2{font:300 clamp(30px,3.8vw,46px)/1.1 'Newsreader',Georgia,serif;letter-spacing:-.02em;margin:16px 0 28px}
+.app-faq details{border-top:1px solid #2a26222e;padding:8px 0;max-width:780px}
+.app-faq details:last-child{border-bottom:1px solid #2a26222e}
+.app-faq summary{cursor:pointer;min-height:44px;box-sizing:border-box;padding:14px 4px;font-size:17px;line-height:1.45;font-weight:600}
+.app-faq summary:focus-visible{outline:3px solid var(--app-accent);outline-offset:2px}
+.app-faq details p{font-size:16px;line-height:1.65;color:#4a443c;margin:0 4px 16px;max-width:65ch}
+.app-faq button{border:1px solid #b9b4ae;border-radius:14px;background:#fffdf9;color:var(--app-accent);font:600 15px/1.4 system-ui;padding:10px 16px;margin:0 4px 16px;cursor:pointer}
+.question-home{font:600 12px/1.4 'IBM Plex Sans',sans-serif;letter-spacing:.12em;color:#fffdf9;border:1px solid #ffffff80;border-radius:12px;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:12px 16px;text-decoration:none}
+@media(max-width:700px){
+ .mobile-tabs a{min-width:44px;padding:4px 6px}
+ .app-tools{bottom:calc(86px + env(safe-area-inset-bottom))}
+ .question-overlay .question-home{font-size:11px;padding:12px}
+}
